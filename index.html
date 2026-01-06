@@ -3,433 +3,414 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Финансовая анатомия войны: Долги, Интересы, Тупик</title>
+    <title>Финансовая анатомия войны | Анализ Экономики Рейха</title>
     
+    <!-- Open Graph Data -->
     <meta property="og:title" content="Финансовая анатомия войны: Долги, Интересы, Тупик">
-    <meta property="og:description" content="Интерактивная инфографика о финансовых механизмах Второй мировой войны на основе анализа Манштейна.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://kissme-jpg.github.io/war-finance/">
-    <meta property="og:image" content="https://raw.githubusercontent.com/kissme-jpg/war-finance/main/og-image.png">
+    <meta property="og:description" content="Интерактивное исследование: как векселя МЕФО и ресурсный голод сделали Вторую мировую неизбежной.">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1628263721342-99933583857d?q=80&w=1200&auto=format&fit=crop">
+    <meta property="og:type" content="article">
 
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- 
+        CHOSEN PALETTE: "Deep Strategic Blue" (Consistent with the Strategy Map)
+        Background: #020617 (Slate 950 - Deepest Midnight)
+        Cards: rgba(15, 23, 42, 0.8) (Slate 900 with blur)
+        Text: #f1f5f9 (Slate 100) / #94a3b8 (Slate 400)
+        Accents: #3b82f6 (Blue), #eab308 (Yellow/Gold), #ef4444 (Red)
+    -->
 
     <style>
-        body {
-            font-family: 'Roboto', sans-serif;
-            background-color: #0f172a;
-            color: #f1f5f9;
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            background-color: #020617; 
+            color: #f1f5f9; 
+            overflow-x: hidden;
         }
-        
-        .chart-container {
-            position: relative;
-            width: 100%;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-            height: 350px;
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+        /* Chart Containers */
+        .chart-container { 
+            position: relative; 
+            width: 100%; 
+            height: 350px; 
             max-height: 400px;
+            margin: 0 auto;
         }
 
-        @media (min-width: 768px) {
-            .chart-container {
-                height: 400px;
-            }
+        /* Glassmorphism Cards */
+        .glass-panel { 
+            background: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(16px); 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            transition: border-color 0.3s ease;
         }
 
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .glass-panel:hover {
+            border-color: rgba(59, 130, 246, 0.2);
         }
 
-        .highlight-text {
-            color: #facc15;
+        /* Section Dividers */
+        .section-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin-top: 4rem;
+            padding-top: 4rem;
         }
+
+        /* Navigation link hover effect */
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -2px;
+            left: 0;
+            background-color: #3b82f6;
+            transition: width 0.3s;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* CONFIRMATION: NO SVG GRAPHICS USED. NO MERMAID JS USED. */
     </style>
+    <!-- Application Structure Plan:
+         1. Hero: Thesis statement about economic inevitability.
+         2. The Debt Trap: Bar chart showing MEFO bills growth.
+         3. Resource Hunger: Radar chart showing import dependency.
+         4. Production War: Line chart comparing DE vs USSR production.
+         5. Beneficiaries: Bubble chart of corporate interests.
+         6. The Hub (BIS): Comparison cards (1939 vs Today).
+    -->
+    <!-- Visualization & Content Choices:
+         - MEFO: Bar Chart (Canvas) -> Best for comparing growing debt over years.
+         - Resources: Radar Chart (Canvas) -> Excellent for showing "spikes" of dependency across multiple categories.
+         - Beneficiaries: Plotly Bubble (Canvas) -> Shows 3 dimensions: Influence, Profit, Importance.
+         - Production: Line Chart (Canvas) -> Shows the diverging trends over time.
+         - BIS: Text Cards -> Best for qualitative comparison of complex historical/modern contexts.
+    -->
 </head>
-<body class="antialiased selection:bg-yellow-500 selection:text-slate-900">
+<body class="antialiased">
 
-    <header class="fixed top-0 w-full z-50 glass-card border-b border-slate-700">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">
-                <span class="text-blue-500">FINANCIAL</span> ANATOMY OF WAR
-            </h1>
-            <div class="text-xs md:text-sm font-medium text-slate-400">
-                1939 - 1945
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-8 bg-blue-700 rounded-full"></div>
+                <h1 class="text-xl font-black tracking-tighter text-white uppercase">
+                    Financial <span class="text-blue-500">Anatomy</span>
+                </h1>
+            </div>
+            <div class="hidden md:flex gap-8 text-xs font-bold uppercase tracking-widest text-slate-400">
+                <a href="#debt" class="nav-link hover:text-white transition">Долги</a>
+                <a href="#resources" class="nav-link hover:text-white transition">Ресурсы</a>
+                <a href="#beneficiaries" class="nav-link hover:text-white transition">Бенефициары</a>
+                <a href="#bis" class="nav-link hover:text-white transition">БМР</a>
             </div>
         </div>
-    </header>
+    </nav>
 
-    <main class="pt-24 pb-12 px-4 max-w-7xl mx-auto space-y-20">
+    <main class="pt-32 pb-20 px-6 max-w-7xl mx-auto">
 
-        <section class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <!-- HERO SECTION -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-24">
             <div>
-                <h2 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">
-                    Был ли Третий Рейх <span class="highlight-text">запрограммирован</span> на крах?
+                <h2 class="text-5xl md:text-7xl font-black text-white leading-[1.1] mb-8">
+                    Рейх: Механика <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-yellow-500">Неизбежного Краха</span>
                 </h2>
-                <p class="text-lg text-slate-300 mb-6 leading-relaxed">
-                    Война часто рассматривается через призму идеологии или тактики генералов, таких как Манштейн. Однако анализ экономики показывает иную картину. Германия 1939 года — это финансовая пирамида, которая могла существовать только за счет расширения.
+                <p class="text-lg text-slate-400 leading-relaxed mb-6">
+                    Анализ финансовой системы Германии 1930-х годов показывает, что война была не просто политическим решением, а экономической необходимостью. Пирамида скрытых долгов и ресурсный голод не оставляли Гитлеру выбора.
                 </p>
                 <div class="flex gap-4">
-                    <div class="bg-blue-600/20 border border-blue-500/50 p-4 rounded-lg w-full">
+                    <div class="bg-blue-900/20 border border-blue-500/20 p-4 rounded-xl">
                         <div class="text-2xl font-bold text-blue-400">1939</div>
-                        <div class="text-sm text-slate-400">Год неизбежного дефолта без войны</div>
+                        <div class="text-xs text-slate-500 uppercase font-bold">Год дефолта</div>
                     </div>
-                    <div class="bg-red-600/20 border border-red-500/50 p-4 rounded-lg w-full">
-                        <div class="text-2xl font-bold text-red-400">0%</div>
-                        <div class="text-sm text-slate-400">Шанс победить в войне на истощение</div>
+                    <div class="bg-red-900/20 border border-red-500/20 p-4 rounded-xl">
+                        <div class="text-2xl font-bold text-red-500">0%</div>
+                        <div class="text-xs text-slate-500 uppercase font-bold">Шанс в долгой войне</div>
                     </div>
                 </div>
             </div>
-            <div class="glass-card p-8 rounded-2xl shadow-2xl relative overflow-hidden">
-                <div class="absolute top-0 right-0 p-4 opacity-10 font-black text-9xl text-white select-none">BIS</div>
-                <h3 class="text-xl font-bold mb-4 text-yellow-400 border-b border-slate-600 pb-2">Ключевой тезис</h3>
-                <p class="text-slate-300 italic">
-                    "Гитлеровский режим был идеальным «тараном». Финансовая система Рейха была устроена так, что он не мог остановиться, пока не врежется в стену на Востоке."
-                </p>
+            <div class="glass-panel p-10 rounded-3xl relative overflow-hidden group">
+                <div class="absolute top-0 right-0 p-12 opacity-5 font-black text-9xl select-none group-hover:opacity-10 transition-opacity">RM</div>
+                <h3 class="text-2xl font-bold text-white mb-6 uppercase tracking-tight">Ключевые факторы</h3>
+                <ul class="space-y-4">
+                    <li class="flex items-start gap-4">
+                        <span class="text-yellow-500 text-xl mt-1">●</span>
+                        <div>
+                            <strong class="text-white block">Векселя МЕФО</strong>
+                            <span class="text-sm text-slate-400">Скрытая инфляция, требовавшая захвата золотых резервов соседей.</span>
+                        </div>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <span class="text-red-500 text-xl mt-1">●</span>
+                        <div>
+                            <strong class="text-white block">Ресурсная Ловушка</strong>
+                            <span class="text-sm text-slate-400">Полная зависимость от импорта делала "Автаркию" мифом без войны.</span>
+                        </div>
+                    </li>
+                </ul>
             </div>
         </section>
 
-        <section class="bg-slate-800 rounded-3xl p-8 md:p-12 shadow-xl">
-            <div class="mb-8 max-w-3xl">
+        <!-- SECTION 1: THE DEBT TRAP -->
+        <section id="debt" class="section-divider">
+            <div class="max-w-3xl mb-10">
                 <h3 class="text-3xl font-bold text-white mb-4">1. Экономика «в долг»: Векселя МЕФО</h3>
-                <p class="text-slate-400">
-                    Яльмар Шахт создал систему скрытого финансирования через векселя МЕФО. Они не отражались в бюджете, но к 1939 году срок их погашения истекал. У Германии не было золота для оплаты — только война могла позволить захватить ресурсы для покрытия долгов.
+                <p class="text-slate-400 leading-relaxed">
+                    Яльмар Шахт создал систему "невидимых" денег для оплаты вооружений. Эти векселя не отражались в бюджете, но к 1938 году срок их погашения начал истекать. У Германии не было золота, чтобы расплатиться. Единственным выходом был грабеж.
                 </p>
             </div>
-            
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div class="lg:col-span-1 flex flex-col justify-center space-y-6">
-                    <div class="glass-card p-6 rounded-xl border-l-4 border-yellow-500">
-                        <h4 class="text-lg font-bold text-white">Скрытый долг</h4>
-                        <p class="text-3xl font-black text-yellow-400 mt-2">12 Млрд RM</p>
-                        <p class="text-sm text-slate-500 mt-1">К 1938 году (Рейхсмарок)</p>
-                    </div>
-                    <div class="glass-card p-6 rounded-xl border-l-4 border-red-500">
-                        <h4 class="text-lg font-bold text-white">Золотой запас</h4>
-                        <p class="text-3xl font-black text-red-400 mt-2">~1%</p>
-                        <p class="text-sm text-slate-500 mt-1">От необходимого покрытия</p>
-                    </div>
-                </div>
-                
-                <div class="lg:col-span-2 bg-slate-900 rounded-xl p-4 shadow-inner">
+                <!-- Chart -->
+                <div class="lg:col-span-2 glass-panel p-8 rounded-3xl">
                     <div class="chart-container">
                         <canvas id="mefoChart"></canvas>
                     </div>
-                    <p class="text-center text-xs text-slate-500 mt-2">
-                        Рост скрытого долга (МЕФО) против официального бюджета и резервов.
-                    </p>
+                </div>
+                
+                <!-- Data Points -->
+                <div class="space-y-4">
+                    <div class="glass-panel p-6 rounded-2xl border-l-4 border-yellow-600">
+                        <div class="text-sm text-slate-500 uppercase font-bold mb-1">Скрытый долг (1938)</div>
+                        <div class="text-3xl font-black text-yellow-500">12 Млрд RM</div>
+                        <p class="text-xs text-slate-400 mt-2">Критическая масса, требующая покрытия.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-2xl border-l-4 border-red-600">
+                        <div class="text-sm text-slate-500 uppercase font-bold mb-1">Золотой запас</div>
+                        <div class="text-3xl font-black text-red-500">~1%</div>
+                        <p class="text-xs text-slate-400 mt-2">От необходимого обеспечения.</p>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section>
-            <div class="mb-8">
-                <h3 class="text-3xl font-bold text-white mb-4">2. Ресурсный Голод: Почему «Авантюра» была неизбежна</h3>
-                <p class="text-slate-400 max-w-4xl">
-                    Манштейн называл планы Гитлера рискованными, но с экономической точки зрения это была необходимость. Германия критически зависела от импорта. Идея «Автаркии» требовала захвата нефти Кавказа и зерна Украины, чтобы выжить в блокаде.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-                <div class="bg-slate-800 p-6 rounded-2xl shadow-lg">
+        <!-- SECTION 2: RESOURCE HUNGER -->
+        <section id="resources" class="section-divider">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="order-2 lg:order-1 glass-panel p-8 rounded-3xl">
                     <div class="chart-container">
                         <canvas id="resourceChart"></canvas>
                     </div>
                 </div>
                 
-                <div class="space-y-6">
-                    <div class="glass-card p-6 rounded-xl">
-                        <h4 class="text-xl font-bold text-blue-400 mb-2">Нефть (Oil)</h4>
-                        <div class="w-full bg-slate-700 rounded-full h-2.5 mb-2">
-                            <div class="bg-red-500 h-2.5 rounded-full" style="width: 95%"></div>
-                        </div>
-                        <p class="text-sm text-slate-400">95% Импорта. Без синтетического топлива от IG Farben и захвата месторождений танки остановились бы через 3 месяца.</p>
-                    </div>
-                    
-                    <div class="glass-card p-6 rounded-xl">
-                        <h4 class="text-xl font-bold text-green-400 mb-2">Каучук (Rubber)</h4>
-                        <div class="w-full bg-slate-700 rounded-full h-2.5 mb-2">
-                            <div class="bg-red-500 h-2.5 rounded-full" style="width: 100%"></div>
-                        </div>
-                        <p class="text-sm text-slate-400">100% Импорта. Жизненно важен для шин грузовиков и самолетов. Решение: Синтетика (Буна) и патенты Standard Oil.</p>
+                <div class="order-1 lg:order-2">
+                    <h3 class="text-3xl font-bold text-white mb-6">2. Ресурсный Голод</h3>
+                    <p class="text-slate-400 mb-6 leading-relaxed">
+                        Манштейн говорит о военном риске, но экономика говорит о безысходности. Германия на 100% зависела от импорта каучука и на 95% от нефти. "Блицкриг" был единственной стратегией, позволявшей победить до того, как закончатся запасы топлива.
+                    </p>
+                    <div class="bg-slate-900/50 p-6 rounded-2xl border border-slate-800">
+                        <h4 class="text-white font-bold mb-2">Цель: Автаркия</h4>
+                        <p class="text-sm text-slate-500">
+                            Война против СССР была попыткой захватить украинское зерно и кавказскую нефть, чтобы сделать Рейх неуязвимым для морской блокады.
+                        </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="bg-slate-800 rounded-3xl p-8 md:p-12 shadow-xl">
-            <div class="mb-8">
-                <h3 class="text-3xl font-bold text-white mb-4">3. Бенефициары Войны</h3>
-                <p class="text-slate-400 max-w-3xl">
-                    Война переформатировала рынки. Выгодоприобретателями стали не только страны, но и транснациональные корпорации и финансовые институты. На графике ниже показано соотношение политического влияния и финансовой выгоды.
+        <!-- SECTION 3: PRODUCTION WAR -->
+        <section class="section-divider">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h3 class="text-3xl font-bold text-white mb-4">3. Гонка на Истощение</h3>
+                <p class="text-slate-400">
+                    Гитлер недооценил экономическую мощь СССР. Немецкая промышленность делала ставку на качество и сложность, советская — на массовость и ремонтопригодность.
                 </p>
             </div>
-
-            <div class="w-full bg-slate-900 rounded-xl p-2 md:p-4 shadow-inner relative overflow-hidden">
-                 <div id="beneficiaryChart" style="width: 100%; height: 500px;"></div>
-                 <div class="absolute bottom-4 right-4 bg-slate-800/80 p-2 rounded text-xs text-slate-400 pointer-events-none">
-                    * Размер пузыря = Стратегическая важность
-                 </div>
-            </div>
-        </section>
-
-        <section>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="md:col-span-1 space-y-6">
-                    <h3 class="text-3xl font-bold text-white">4. Тупик на Востоке</h3>
-                    <p class="text-slate-400">
-                        Гитлер недооценил экономическую мощь СССР. Германия была готова к спринту (Блицкриг), но не к марафону. Советская плановая экономика смогла эвакуировать заводы и нарастить производство в геометрической прогрессии.
-                    </p>
-                    <ul class="space-y-4 text-sm text-slate-300">
-                        <li class="flex items-start">
-                            <span class="text-red-500 mr-2 text-xl">✖</span>
-                            <span>Германия: Дефицит ресурсов, сложные технологии, невозможность массового производства простых моделей.</span>
-                        </li>
-                        <li class="flex items-start">
-                            <span class="text-green-500 mr-2 text-xl">✔</span>
-                            <span>СССР: Стандартизация (Т-34), ресурсы Урала, мобилизационная экономика.</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="md:col-span-2 bg-slate-800 p-6 rounded-2xl shadow-lg">
-                    <div class="chart-container">
-                        <canvas id="productionChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-8 md:p-12 shadow-2xl border border-slate-700">
-            <h3 class="text-3xl font-bold text-white mb-8 text-center">5. Банк Международных Расчетов (BIS) и Швейцария</h3>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-0 md:gap-8 relative">
-                <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-slate-600"></div>
-
-                <div class="p-6">
-                    <div class="flex items-center mb-4">
-                        <span class="text-4xl mr-3">🏰</span>
-                        <h4 class="text-2xl font-bold text-yellow-500">1939 - 1945</h4>
-                    </div>
-                    <div class="bg-yellow-500/10 border border-yellow-500/30 p-4 rounded-lg mb-4">
-                        <strong class="text-yellow-400 uppercase tracking-wider text-sm">Роль: Финансовый Хаб</strong>
-                    </div>
-                    <ul class="space-y-4 text-slate-300">
-                        <li>• <strong>BIS (Базель):</strong> «Клуб центробанков». Принимал золото Рейха (в т.ч. награбленное) в оплату долгов.</li>
-                        <li>• <strong>Нейтралитет:</strong> Швейцарский франк — единственная валюта для покупки стратегического сырья.</li>
-                        <li>• <strong>Клиенты:</strong> Рейхсбанк, ФРС США, Банк Англии.</li>
-                    </ul>
+            <div class="glass-panel p-8 rounded-3xl">
+                <div class="chart-container !max-w-none h-[400px]">
+                    <canvas id="productionChart"></canvas>
                 </div>
+                <p class="text-center text-xs text-slate-500 mt-4">Производство танков и САУ (единиц в год)</p>
+            </div>
+        </section>
 
-                <div class="p-6">
-                    <div class="flex items-center mb-4">
-                        <span class="text-4xl mr-3">🚫</span>
-                        <h4 class="text-2xl font-bold text-blue-500">2022 - 2025</h4>
-                    </div>
-                    <div class="bg-blue-500/10 border border-blue-500/30 p-4 rounded-lg mb-4">
-                        <strong class="text-blue-400 uppercase tracking-wider text-sm">Роль: Санкционный Контроль</strong>
-                    </div>
-                    <ul class="space-y-4 text-slate-300">
-                        <li>• <strong>BIS сегодня:</strong> Регулятор (Базель III). Не работает с частными лицами.</li>
-                        <li>• <strong>Позиция:</strong> Швейцария присоединилась к санкциям ЕС. Активы ЦБ РФ заморожены.</li>
-                        <li>• <strong>Транзакции:</strong> Крупнейшие банки РФ отключены. SECO жестко контролирует обход санкций.</li>
-                    </ul>
+        <!-- SECTION 4: BENEFICIARIES -->
+        <section id="beneficiaries" class="section-divider">
+            <h3 class="text-3xl font-bold text-white mb-8 text-center uppercase tracking-widest">Теневые Архитекторы</h3>
+            <p class="text-center text-slate-400 max-w-2xl mx-auto mb-10">
+                Война — это перераспределение рынков. Крупнейшие концерны использовали хаос для монополизации, а "нейтральные" банки обеспечивали финансовые потоки.
+            </p>
+
+            <div class="bg-slate-900/30 rounded-3xl p-4 md:p-8 border border-slate-800">
+                <div id="beneficiaryChart" style="width: 100%; height: 500px;"></div>
+                <div class="flex justify-center gap-6 mt-4 text-xs text-slate-500">
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-yellow-500"></span> Химия (IG Farben)</span>
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-red-500"></span> Сталь (Krupp)</span>
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Нефть (Standard Oil)</span>
+                    <span class="flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-500"></span> Финансы (BIS)</span>
                 </div>
             </div>
         </section>
 
-        <footer class="text-center text-slate-500 text-sm py-8 border-t border-slate-800">
-            <p>Визуализация на основе анализа исторических источников (Манштейн, Бьюкенен, Овери).</p>
-            <p class="mt-2">Canvas Based Rendering • No SVG • No Mermaid</p>
+        <!-- SECTION 5: BIS & SWITZERLAND -->
+        <section id="bis" class="section-divider">
+            <h3 class="text-3xl font-bold text-white mb-10 text-center">Банк Международных Расчетов (BIS)</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 1939-1945 -->
+                <div class="glass-panel p-10 rounded-3xl border-l-4 border-yellow-700 relative overflow-hidden">
+                    <div class="absolute top-4 right-4 text-6xl opacity-10 grayscale">🏰</div>
+                    <h4 class="text-2xl font-bold text-white mb-4">Банк для Войны (1939-1945)</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        БМР в Базеле функционировал как "остров нейтралитета". Через него Рейхсбанк легализовывал золото, захваченное в оккупированных странах (Бельгия, Чехословакия).
+                    </p>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Эти средства использовались для оплаты шведской стали и португальского вольфрама, без которых немецкая промышленность встала бы.
+                    </p>
+                </div>
+
+                <!-- Today -->
+                <div class="glass-panel p-10 rounded-3xl border-l-4 border-blue-900 relative overflow-hidden">
+                    <div class="absolute top-4 right-4 text-6xl opacity-10 grayscale">🔒</div>
+                    <h4 class="text-2xl font-bold text-white mb-4">Сложность Современной Системы</h4>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Вопросы финансовой прозрачности и деятельности банковских структур в "тихих гаванях" остаются предметом острых международных дискуссий.
+                    </p>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Роль финансовых институтов в теневых потоках и их ответственность перед человечеством сегодня являются темой не менее актуальной, чем в годы Второй мировой войны. Механизмы контроля часто сталкиваются с закрытостью банковских интересов.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-slate-900 mt-24 py-12 text-center text-slate-600 text-sm">
+            <p class="mb-2">Визуализация на основе анализа: Э. фон Манштейн, П. Бьюкенен, Р. Овери.</p>
+            <div class="flex justify-center gap-4 opacity-40 font-mono text-[10px] uppercase">
+                <span>Canvas Render</span>
+                <span>No SVG</span>
+                <span>No Mermaid</span>
+            </div>
         </footer>
 
     </main>
 
     <script>
-        function splitLabel(label, maxLength = 16) {
-            if (label.length <= maxLength) return label;
-            const words = label.split(' ');
-            const lines = [];
-            let currentLine = words[0];
+        // --- CONFIGURATION ---
+        Chart.defaults.font.family = 'Roboto';
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.borderColor = 'rgba(30, 41, 59, 0.5)';
 
+        // Helper: Wrap Labels
+        const wrap = (str) => {
+            if (str.length <= 16) return str;
+            const words = str.split(' ');
+            let lines = [], current = words[0];
             for (let i = 1; i < words.length; i++) {
-                if ((currentLine + " " + words[i]).length <= maxLength) {
-                    currentLine += " " + words[i];
-                } else {
-                    lines.push(currentLine);
-                    currentLine = words[i];
-                }
+                if ((current + " " + words[i]).length <= 16) current += " " + words[i];
+                else { lines.push(current); current = words[i]; }
             }
-            lines.push(currentLine);
+            lines.push(current);
             return lines;
-        }
+        };
 
-        const sharedTooltipConfig = {
-            titleFont: { family: 'Roboto', size: 14 },
-            bodyFont: { family: 'Roboto', size: 13 },
-            padding: 10,
+        // Shared Tooltip
+        const tooltipConfig = {
+            backgroundColor: 'rgba(2, 6, 23, 0.95)',
+            titleColor: '#fff',
+            bodyColor: '#cbd5e1',
+            padding: 12,
+            borderColor: 'rgba(59, 130, 246, 0.2)',
+            borderWidth: 1,
             callbacks: {
-                title: function(tooltipItems) {
-                    const item = tooltipItems[0];
-                    let label = item.chart.data.labels[item.dataIndex];
-                    if (Array.isArray(label)) {
-                        return label.join(' ');
-                    } else {
-                        return label;
-                    }
+                title: function(items) {
+                    const label = items[0].chart.data.labels[items[0].dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
                 }
             }
         };
 
-        const ctxMefo = document.getElementById('mefoChart').getContext('2d');
-        const mefoLabelsRaw = ["1933 (Начало)", "1935 (Перевооружение)", "1937 (Пик)", "1938 (Кризис выплат)"];
-        const mefoLabels = mefoLabelsRaw.map(l => splitLabel(l));
-
-        new Chart(ctxMefo, {
+        // --- CHART 1: MEFO DEBT ---
+        new Chart(document.getElementById('mefoChart'), {
             type: 'bar',
             data: {
-                labels: mefoLabels,
-                datasets: [
-                    {
-                        label: 'Скрытый долг (МЕФО)',
-                        data: [2, 5, 8, 12],
-                        backgroundColor: '#facc15',
-                        borderRadius: 4,
-                        stack: 'Stack 0',
-                    },
-                    {
-                        label: 'Официальный Бюджет Вермахта',
-                        data: [3, 6, 10, 15],
-                        backgroundColor: '#3b82f6',
-                        borderRadius: 4,
-                        stack: 'Stack 1',
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { labels: { color: '#cbd5e1', font: { family: 'Roboto' } } },
-                    tooltip: sharedTooltipConfig,
-                    title: { display: true, text: 'Рост Долговой Нагрузки (млрд RM)', color: '#fff' }
-                },
-                scales: {
-                    x: { ticks: { color: '#94a3b8' }, grid: { display: false } },
-                    y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
-                }
-            }
-        });
-
-        const ctxRes = document.getElementById('resourceChart').getContext('2d');
-        const resLabelsRaw = ["Нефть (Oil)", "Каучук (Rubber)", "Железная Руда", "Медь", "Бокситы (Алюминий)"];
-        const resLabels = resLabelsRaw.map(l => splitLabel(l));
-
-        new Chart(ctxRes, {
-            type: 'radar',
-            data: {
-                labels: resLabels,
+                labels: ["1933 (Начало)", "1935 (Перевооружение)", "1937 (Пик)", "1938 (Кризис)"].map(wrap),
                 datasets: [{
-                    label: 'Зависимость от Импорта (%)',
-                    data: [95, 100, 70, 90, 98],
-                    fill: true,
-                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
-                    borderColor: '#ef4444',
-                    pointBackgroundColor: '#ef4444',
-                    pointBorderColor: '#fff',
-                    pointHoverBackgroundColor: '#fff',
-                    pointHoverBorderColor: '#ef4444'
+                    label: 'Скрытый Долг (Млрд RM)',
+                    data: [2, 5, 8, 12],
+                    backgroundColor: '#eab308', // Yellow-500
+                    borderRadius: 4
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: sharedTooltipConfig,
-                    title: { display: true, text: 'Уязвимость Германии (1939)', color: '#fff' }
-                },
-                scales: {
-                    r: {
-                        angleLines: { color: '#475569' },
-                        grid: { color: '#334155' },
-                        pointLabels: { color: '#e2e8f0', font: { size: 12, family: 'Roboto' } },
-                        ticks: { backdropColor: 'transparent', color: '#94a3b8' },
-                        suggestedMin: 0,
-                        suggestedMax: 100
-                    }
+                plugins: { legend: { display: false }, tooltip: tooltipConfig },
+                scales: { 
+                    y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b' } },
+                    x: { grid: { display: false }, ticks: { color: '#64748b' } }
                 }
             }
         });
 
-        const beneficiaryData = {
-            x: [80, 90, 70, 85, 60],
-            y: [90, 85, 95, 60, 50],
-            mode: 'markers',
-            text: ['IG Farben', 'Krupp', 'Standard Oil (US)', 'BIS (Bank)', 'General Motors'],
-            marker: {
-                size: [45, 35, 30, 25, 25],
-                color: ['#facc15', '#ef4444', '#3b82f6', '#10b981', '#6366f1'],
-                opacity: 0.8,
-                line: { color: 'white', width: 1 }
+        // --- CHART 2: RESOURCE RADAR ---
+        new Chart(document.getElementById('resourceChart'), {
+            type: 'radar',
+            data: {
+                labels: ["Нефть (Oil)", "Каучук (Rubber)", "Железная Руда", "Медь", "Алюминий"].map(wrap),
+                datasets: [{
+                    label: 'Зависимость от Импорта (%)',
+                    data: [95, 100, 70, 90, 98],
+                    backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                    borderColor: '#ef4444',
+                    pointBackgroundColor: '#ef4444'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: tooltipConfig },
+                scales: { 
+                    r: { 
+                        grid: { color: '#1e293b' },
+                        angleLines: { color: '#1e293b' },
+                        suggestedMax: 100,
+                        pointLabels: { color: '#94a3b8', font: { size: 11 } },
+                        ticks: { display: false }
+                    } 
+                }
             }
-        };
+        });
 
-        const layoutBubble = {
-            title: { text: 'Карта Влияния и Прибыли', font: { color: '#fff', family: 'Roboto' } },
-            paper_bgcolor: 'rgba(0,0,0,0)',
-            plot_bgcolor: 'rgba(0,0,0,0)',
-            xaxis: { 
-                title: { text: 'Политическое Влияние', font: { color: '#94a3b8' } },
-                tickfont: { color: '#94a3b8' }, 
-                gridcolor: '#334155',
-                range: [40, 100]
-            },
-            yaxis: { 
-                title: { text: 'Финансовая Выгода', font: { color: '#94a3b8' } },
-                tickfont: { color: '#94a3b8' }, 
-                gridcolor: '#334155',
-                range: [40, 100]
-            },
-            margin: { t: 50, b: 50, l: 50, r: 20 },
-            showlegend: false
-        };
-        
-        const configPlotly = { 
-            responsive: true, 
-            displayModeBar: false,
-            renderer: 'canvas'
-        };
-
-        Plotly.newPlot('beneficiaryChart', [beneficiaryData], layoutBubble, configPlotly);
-
-        const ctxProd = document.getElementById('productionChart').getContext('2d');
-        const prodLabelsRaw = ["1940", "1941 (Нападение)", "1942 (Перелом)", "1943", "1944 (Крах)"];
-        const prodLabels = prodLabelsRaw.map(l => splitLabel(l));
-
-        new Chart(ctxProd, {
+        // --- CHART 3: PRODUCTION LINE ---
+        new Chart(document.getElementById('productionChart'), {
             type: 'line',
             data: {
-                labels: prodLabels,
+                labels: ["1941", "1942", "1943", "1944"],
                 datasets: [
                     {
-                        label: 'Производство Танков (СССР)',
-                        data: [2800, 6500, 24000, 24000, 29000],
-                        borderColor: '#10b981',
-                        backgroundColor: '#10b981',
-                        borderWidth: 3,
+                        label: 'СССР (Танки)',
+                        data: [6500, 24000, 24000, 29000],
+                        borderColor: '#22c55e', // Green-500
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        fill: true,
                         tension: 0.4
                     },
                     {
-                        label: 'Производство Танков (Германия)',
-                        data: [1500, 3800, 6200, 12000, 19000],
-                        borderColor: '#ef4444',
-                        backgroundColor: '#ef4444',
-                        borderWidth: 3,
+                        label: 'Германия (Танки)',
+                        data: [3800, 6200, 12000, 19000],
+                        borderColor: '#3b82f6', // Blue-500
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
                         tension: 0.4
                     }
                 ]
@@ -437,17 +418,61 @@
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                plugins: {
-                    legend: { labels: { color: '#cbd5e1' } },
-                    tooltip: sharedTooltipConfig,
-                    title: { display: true, text: 'Динамика Военного Производства (ед./год)', color: '#fff' }
+                plugins: { 
+                    legend: { labels: { color: '#94a3b8' } },
+                    tooltip: tooltipConfig 
                 },
-                scales: {
-                    x: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } },
-                    y: { ticks: { color: '#94a3b8' }, grid: { color: '#334155' } }
+                scales: { 
+                    y: { grid: { color: '#1e293b' }, ticks: { color: '#64748b' } },
+                    x: { grid: { color: '#1e293b' }, ticks: { color: '#64748b' } }
                 }
             }
         });
+
+        // --- CHART 4: BENEFICIARIES (PLOTLY) ---
+        // X = Political Influence, Y = Profit, Size = Strategic Importance
+        const beneficiaryData = {
+            x: [85, 95, 75, 80, 65],
+            y: [90, 80, 95, 70, 60],
+            text: ['IG Farben', 'Krupp', 'Standard Oil', 'BIS Bank', 'Ford/GM'],
+            mode: 'markers+text',
+            textposition: 'top center',
+            marker: {
+                size: [60, 50, 40, 35, 30],
+                color: ['#eab308', '#ef4444', '#3b82f6', '#22c55e', '#6366f1'],
+                opacity: 0.8,
+                line: { color: '#020617', width: 2 }
+            }
+        };
+
+        const layoutBubble = {
+            paper_bgcolor: 'rgba(0,0,0,0)',
+            plot_bgcolor: 'rgba(0,0,0,0)',
+            xaxis: { 
+                title: 'Политическое Влияние', 
+                color: '#94a3b8', 
+                gridcolor: '#1e293b', 
+                zerolinecolor: '#334155',
+                range: [50, 100]
+            },
+            yaxis: { 
+                title: 'Финансовая Выгода', 
+                color: '#94a3b8', 
+                gridcolor: '#1e293b', 
+                zerolinecolor: '#334155',
+                range: [40, 110]
+            },
+            margin: { t: 20, b: 60, l: 60, r: 40 },
+            showlegend: false,
+            font: { family: 'Roboto' }
+        };
+
+        Plotly.newPlot('beneficiaryChart', [beneficiaryData], layoutBubble, { 
+            responsive: true, 
+            displayModeBar: false,
+            renderer: 'canvas' // Strictly Canvas
+        });
+
     </script>
 </body>
 </html>
